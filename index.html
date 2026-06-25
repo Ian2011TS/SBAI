@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strategieboost AI</title>
+<!-- Supabase JS via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0B1F3A;--navy-mid:#1E3A5F;
+  --accent:#2E7CF6;--accent-hover:#1A6AE8;
+  --emerald:#10B981;--amber:#F59E0B;--rose:#EF4444;
+  --bg:#F8F9FB;--surface:#FFFFFF;--surface2:#F1F4F8;
+  --text:#0B1F3A;--text-muted:#64748B;--text-light:#94A3B8;
+  --border:#E2E8F0;--border-strong:#CBD5E1;
+  --radius:12px;--radius-lg:18px;
+  --shadow:0 1px 3px rgba(11,31,58,.06),0 4px 16px rgba(11,31,58,.08);
+  --shadow-lg:0 8px 32px rgba(11,31,58,.12);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,system-ui,sans-serif;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ---- NAV ---- */
+nav{background:var(--navy);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-inner{max-width:1280px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff}
+.nav-tabs{display:flex;gap:2px}
+.nav-tab{padding:6px 14px;border-radius:8px;color:rgba(255,255,255,.55);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:none;background:none}
+.nav-tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-tab.active{color:#fff;background:rgba(46,124,246,.25)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-badge{background:rgba(16,185,129,.15);color:#10B981;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.user-menu{position:relative}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.user-dropdown{position:absolute;right:0;top:calc(100%+8px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);min-width:200px;display:none;z-index:200}
+.user-dropdown.open{display:block}
+.user-dropdown-header{padding:14px 16px;border-bottom:1px solid var(--border)}
+.user-dropdown-name{font-size:13px;font-weight:700;color:var(--text)}
+.user-dropdown-email{font-size:12px;color:var(--text-muted)}
+.user-dropdown-item{padding:10px 16px;font-size:13px;color:var(--text-muted);cursor:pointer;transition:background .1s}
+.user-dropdown-item:hover{background:var(--surface2);color:var(--text)}
+.user-dropdown-item.danger{color:var(--rose)}
+
+/* ---- SCREENS ---- */
+.screen{display:none;min-height:calc(100vh - 60px)}
+.screen.active{display:block}
+
+/* ---- AUTH SCREEN ---- */
+.auth-wrap{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:40px 24px;background:linear-gradient(160deg,var(--navy) 0%,var(--navy-mid) 60%,#1a3a6b 100%)}
+.auth-card{background:var(--surface);border-radius:var(--radius-lg);padding:40px;width:100%;max-width:420px;box-shadow:var(--shadow-lg)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo-mark{width:52px;height:52px;background:var(--accent);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;margin:0 auto 12px}
+.auth-logo h2{font-size:22px;font-weight:800;color:var(--text)}
+.auth-logo p{font-size:14px;color:var(--text-muted);margin-top:4px}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:10px;padding:3px;margin-bottom:24px}
+.auth-tab{flex:1;padding:8px;border-radius:8px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;color:var(--text-muted);transition:all .15s}
+.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.form-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;color:var(--text);background:var(--bg);outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--accent);background:#fff}
+.btn-full{width:100%;padding:13px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .15s;margin-bottom:10px}
+.btn-primary-full{background:var(--accent);color:#fff}
+.btn-primary-full:hover{background:var(--accent-hover)}
+.btn-google{background:var(--surface);color:var(--text);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-google:hover{border-color:var(--border-strong);background:var(--surface2)}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--text-light);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-success{text-align:center;padding:20px 0}
+.auth-success-icon{font-size:40px;margin-bottom:12px}
+.auth-success h3{font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px}
+.auth-success p{font-size:13px;color:var(--text-muted);line-height:1.5}
+.auth-error{background:#FFF1F2;border:1px solid #FECDD3;color:#BE123C;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none}
+
+/* ---- HERO ---- */
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-mid) 60%,#1a3a6b 100%);padding:80px 24px;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(46,124,246,.2);border:1px solid rgba(46,124,246,.35);color:#7EB8FF;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:28px;letter-spacing:.5px;text-transform:uppercase}
+.hero h1{font-size:clamp(32px,5vw,54px);font-weight:800;color:#fff;line-height:1.1;letter-spacing:-.5px;max-width:800px;margin:0 auto 20px}
+.hero h1 span{color:var(--accent)}
+.hero-sub{font-size:18px;color:rgba(255,255,255,.65);max-width:560px;margin:0 auto 40px;line-height:1.6}
+.hero-cta{display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-primary{background:var(--accent);color:#fff;padding:14px 28px;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.btn-secondary{background:rgba(255,255,255,.08);color:#fff;padding:14px 28px;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.2);transition:all .15s}
+.btn-secondary:hover{background:rgba(255,255,255,.14)}
+
+/* ---- DASHBOARD / MY SCANS ---- */
+.my-scans{max-width:900px;margin:0 auto;padding:40px 24px}
+.page-header{margin-bottom:28px}
+.page-header h2{font-size:24px;font-weight:800;color:var(--text);margin-bottom:4px}
+.page-header p{font-size:14px;color:var(--text-muted)}
+.scan-list{display:flex;flex-direction:column;gap:12px}
+.scan-list-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:box-shadow .15s}
+.scan-list-item:hover{box-shadow:var(--shadow-lg)}
+.scan-item-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.scan-item-body{flex:1}
+.scan-item-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px}
+.scan-item-sub{font-size:12px;color:var(--text-muted)}
+.scan-item-status{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.status-completed{background:#ECFDF5;color:#059669}
+.status-in_progress{background:#FFFBEB;color:#D97706}
+.scan-new-btn{background:var(--accent);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:background .15s;display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.scan-new-btn:hover{background:var(--accent-hover)}
+.empty-state{text-align:center;padding:60px 24px;color:var(--text-muted)}
+.empty-state-icon{font-size:48px;margin-bottom:16px}
+.empty-state h3{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px}
+.empty-state p{font-size:14px;line-height:1.6;max-width:320px;margin:0 auto 24px}
+
+/* ---- SCAN ---- */
+.scan-container{max-width:720px;margin:0 auto;padding:48px 24px}
+.scan-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.scan-header h2{font-size:22px;font-weight:800;color:var(--text)}
+.save-indicator{font-size:12px;color:var(--text-light);display:flex;align-items:center;gap:6px}
+.save-dot{width:7px;height:7px;border-radius:50%;background:var(--emerald)}
+.save-dot.saving{background:var(--amber);animation:pulse 1s infinite}
+.progress-bar-wrap{background:var(--border);border-radius:20px;height:5px;margin-bottom:8px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),#7C3AED);border-radius:20px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:28px}
+.section-tabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.section-pill{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;background:var(--surface2);color:var(--text-muted);cursor:pointer;border:1px solid var(--border)}
+.section-pill.done{background:#ECFDF5;color:var(--emerald);border-color:#D1FAE5}
+.section-pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow)}
+.q-number{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px}
+.q-text{font-size:17px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.4}
+.q-sub{font-size:13px;color:var(--text-muted);margin-bottom:18px;line-height:1.5}
+.input-field{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;color:var(--text);background:var(--bg);outline:none;transition:border-color .15s}
+.input-field:focus{border-color:var(--accent);background:#fff}
+.select-field{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;color:var(--text);background:var(--bg);cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.select-field:focus{border-color:var(--accent)}
+.radio-group{display:flex;flex-direction:column;gap:8px}
+.radio-option{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s}
+.radio-option:hover{border-color:var(--accent);background:#F0F6FF}
+.radio-option.selected{border-color:var(--accent);background:#EBF4FF}
+.radio-dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--border-strong);display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.radio-option.selected .radio-dot{border-color:var(--accent);background:var(--accent)}
+.radio-option.selected .radio-dot::after{content:'';width:5px;height:5px;background:#fff;border-radius:50%}
+.radio-label{font-size:14px;font-weight:500;color:var(--text)}
+.scale-row{display:flex;gap:6px;align-items:center}
+.scale-btn{flex:1;padding:10px 2px;border:1.5px solid var(--border);border-radius:8px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-muted);transition:all .15s;background:var(--bg)}
+.scale-btn:hover{border-color:var(--accent);color:var(--accent)}
+.scale-btn.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.scale-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text-light);margin-top:5px}
+.textarea-field{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;color:var(--text);background:var(--bg);resize:vertical;min-height:80px;font-family:inherit;outline:none;transition:border-color .15s}
+.textarea-field:focus{border-color:var(--accent);background:#fff}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+.btn-nav{padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-next{background:var(--accent);color:#fff}
+.btn-next:hover{background:var(--accent-hover)}
+.btn-prev{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border)}
+
+/* ---- ANALYZING ---- */
+.analyzing{text-align:center;padding:80px 24px;max-width:560px;margin:0 auto}
+.loader-ring{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 24px}
+.ai-steps{display:flex;flex-direction:column;gap:10px;text-align:left;margin-top:28px}
+.ai-step{display:flex;align-items:center;gap:14px;padding:13px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.step-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.step-icon.pending{background:var(--surface2);color:var(--text-light)}
+.step-icon.active{background:#EBF4FF;animation:pulse 1.5s infinite}
+.step-icon.done{background:#ECFDF5}
+.step-text{font-size:13px;color:var(--text-muted);font-weight:500}
+.step-text.done{color:var(--emerald);font-weight:600}
+.step-text.active{color:var(--text);font-weight:600}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---- RESULTS ---- */
+.module-tabs{display:flex;gap:2px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:60px;z-index:50}
+.mod-tab{padding:14px 16px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.mod-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.mod-tab:hover:not(.active){color:var(--text)}
+.mod-panel{display:none}
+.mod-panel.active{display:block}
+.dashboard{max-width:1200px;margin:0 auto;padding:36px 24px}
+.dash-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.dash-title h2{font-size:22px;font-weight:800;color:var(--text);margin-bottom:2px}
+.dash-title p{font-size:13px;color:var(--text-muted)}
+.dash-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-dash{padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn-dash:hover{border-color:var(--border-strong)}
+.btn-dash.primary{background:var(--accent);color:#fff;border-color:transparent}
+.btn-dash.primary:hover{background:var(--accent-hover)}
+.scores-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.score-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;position:relative;overflow:hidden;cursor:pointer;transition:box-shadow .15s}
+.score-card:hover{box-shadow:var(--shadow-lg)}
+.score-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.score-card.blue::before{background:var(--accent)}
+.score-card.green::before{background:var(--emerald)}
+.score-card.amber::before{background:var(--amber)}
+.score-card.rose::before{background:var(--rose)}
+.score-card.purple::before{background:#7C3AED}
+.score-card.teal::before{background:#0D9488}
+.score-card.indigo::before{background:#4F46E5}
+.score-label{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.score-num{font-size:32px;font-weight:800;color:var(--text);line-height:1;margin-bottom:3px}
+.score-sub{font-size:11px;color:var(--text-light);margin-bottom:10px}
+.score-bar{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:768px){.two-col{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px}
+.card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px}
+.action-item{display:flex;align-items:center;gap:14px;padding:13px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:box-shadow .15s}
+.action-item:hover{box-shadow:var(--shadow)}
+.action-rank{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.action-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.action-sub{font-size:12px;color:var(--text-muted)}
+.impact-badge{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.impact-high{background:#FFF1F2;color:var(--rose)}
+.impact-med{background:#FFFBEB;color:#D97706}
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-radius:10px;overflow:hidden}
+.swot-cell{padding:14px;background:var(--surface)}
+.swot-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.swot-s .swot-label{color:var(--emerald)}
+.swot-w .swot-label{color:var(--amber)}
+.swot-o .swot-label{color:var(--accent)}
+.swot-t .swot-label{color:var(--rose)}
+.swot-item{font-size:12px;color:var(--text-muted);padding:4px 0;border-bottom:1px solid var(--surface2);display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+.swot-item:last-child{border:none}
+.swot-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.matrix-wrap{position:relative;height:210px}
+.matrix-bg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:var(--border);border-radius:10px;overflow:hidden}
+.matrix-q{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text-light)}
+.matrix-q.q1{background:#F0FDF4}.matrix-q.q2{background:#FFF7ED}.matrix-q.q3{background:#FAFAFA}.matrix-q.q4{background:#F0F9FF}
+.matrix-dot{position:absolute;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer;transition:transform .15s;text-align:center;line-height:1.2}
+.matrix-dot:hover{transform:translate(-50%,-50%) scale(1.15)}
+.matrix-labels-x{display:flex;justify-content:space-between;font-size:10px;color:var(--text-light);margin-top:4px}
+.matrix-label-y{position:absolute;left:-24px;top:50%;transform:rotate(-90deg) translateX(50%);font-size:10px;color:var(--text-light);white-space:nowrap}
+.week-row{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start;margin-bottom:8px}
+.week-label{font-size:11px;font-weight:700;color:var(--text-muted);text-align:right;padding-top:10px}
+.week-bar{background:var(--surface2);border-radius:8px;padding:10px 14px;border:1px solid var(--border)}
+.week-bar-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.week-bar-sub{font-size:12px;color:var(--text-muted)}
+.week-phase{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;margin-right:5px}
+.phase-1{background:#EBF4FF;color:var(--accent)}.phase-2{background:#F0FDF4;color:var(--emerald)}.phase-3{background:#FFF7ED;color:var(--amber)}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin:2px}
+.tag.green{background:#ECFDF5;color:#059669}.tag.blue{background:#EBF4FF;color:var(--accent)}.tag.purple{background:#F5F3FF;color:#7C3AED}
+.mkt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:20px}
+.mkt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px}
+.mkt-card h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px}
+.mkt-item{font-size:12px;color:var(--text-muted);padding:7px 0;border-bottom:1px solid var(--surface2);display:flex;gap:8px;align-items:flex-start}
+.mkt-item:last-child{border:none}
+.bmc-outer{display:grid;grid-template-columns:1fr 1.4fr 1fr;grid-template-rows:auto;gap:1px;background:var(--border);border-radius:10px;overflow:hidden;margin-bottom:1px}
+.bmc-cell{background:var(--surface);padding:12px;min-height:80px}
+.bmc-cell h4{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:6px}
+.bmc-cell p{font-size:12px;color:var(--text);line-height:1.5}
+.bmc-inner{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);overflow:hidden}
+.bmc-bottom{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-radius:0 0 10px 10px;overflow:hidden}
+
+/* ---- COACH ---- */
+.coach-container{max-width:780px;margin:0 auto;padding:28px 24px;display:flex;flex-direction:column;height:calc(100vh - 60px)}
+.coach-header{margin-bottom:18px}
+.coach-header h2{font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px}
+.coach-header p{font-size:13px;color:var(--text-muted)}
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:14px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.msg-avatar.ai{background:var(--navy);color:#fff}
+.msg-avatar.user{background:var(--accent);color:#fff}
+.msg-bubble{padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.65;max-width:85%}
+.msg.ai .msg-bubble{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.msg.user .msg-bubble{background:var(--accent);color:#fff}
+.challenge-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:5px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--accent);color:var(--accent);background:#EBF4FF}
+.chat-input-wrap{display:flex;gap:8px;align-items:flex-end;margin-top:14px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:9px 12px;transition:border-color .15s}
+.chat-input-wrap:focus-within{border-color:var(--accent)}
+.chat-input{flex:1;border:none;outline:none;font-size:13px;color:var(--text);background:transparent;resize:none;max-height:100px;font-family:inherit;line-height:1.5}
+.chat-input::placeholder{color:var(--text-light)}
+.send-btn{background:var(--accent);color:#fff;border:none;width:34px;height:34px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.send-btn:hover{background:var(--accent-hover)}
+.typing-indicator{display:flex;gap:4px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;width:fit-content}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--text-light);animation:typing .8s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* ---- TOAST ---- */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--emerald)}
+.toast.error{background:var(--rose)}
+
+/* ---- UTILS ---- */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="nav-inner">
+  <div class="logo" onclick="showScreen('home')">
+    <div class="logo-mark">SB</div>
+    Strategieboost <span style="opacity:.4;margin:0 4px">AI</span>
+  </div>
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" onclick="showScreen('home')">Home</button>
+    <button class="nav-tab" id="navMyScans" onclick="showScreen('myscans')" style="display:none">Mijn Scans</button>
+    <button class="nav-tab" id="navResults" onclick="showScreen('results')" style="display:none">Analyse</button>
+    <button class="nav-tab" id="navCoach" onclick="showScreen('coach')" style="display:none">AI Coach</button>
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge">Beta</span>
+    <div class="user-menu" id="userMenu" style="display:none">
+      <div class="user-avatar" id="userAvatar" onclick="toggleDropdown()">?</div>
+      <div class="user-dropdown" id="userDropdown">
+        <div class="user-dropdown-header">
+          <div class="user-dropdown-name" id="dropdownName">Laden...</div>
+          <div class="user-dropdown-email" id="dropdownEmail"></div>
+        </div>
+        <div class="user-dropdown-item" onclick="showScreen('myscans');closeDropdown()">📋 Mijn scans</div>
+        <div class="user-dropdown-item danger" onclick="doSignOut()">↩ Uitloggen</div>
+      </div>
+    </div>
+    <button class="btn-primary" id="navLoginBtn" onclick="showScreen('auth')" style="padding:8px 16px;font-size:13px">Inloggen</button>
+  </div>
+</div>
+</nav>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+<div class="hero">
+  <div class="hero-eyebrow">🎯 AI-Strategie Platform</div>
+  <h1>Weet binnen <span>30 minuten</span> wat je moet doen</h1>
+  <p class="hero-sub">Een digitale strategisch adviseur die je helpt betere beslissingen te nemen. Niet alleen informatie. Duidelijke keuzes.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="startScan()">Start gratis Bedrijfsscan →</button>
+    <button class="btn-secondary" onclick="loadDemoResults()">Bekijk voorbeeldanalyse</button>
+  </div>
+</div>
+<div style="max-width:1000px;margin:0 auto;padding:60px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;text-align:center">
+    <div style="font-size:28px;margin-bottom:10px">🔍</div>
+    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">Situatieanalyse</div>
+    <div style="font-size:13px;color:var(--text-muted);line-height:1.5">Helder beeld van waar je staat, met 7 strategische scores</div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;text-align:center">
+    <div style="font-size:28px;margin-bottom:10px">💡</div>
+    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">SWOT & BMC</div>
+    <div style="font-size:13px;color:var(--text-muted);line-height:1.5">Automatisch gegenereerde strategische analyse op maat</div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;text-align:center">
+    <div style="font-size:28px;margin-bottom:10px">🎯</div>
+    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">Top 3 acties</div>
+    <div style="font-size:13px;color:var(--text-muted);line-height:1.5">AI bepaalt welke acties het meeste impact maken</div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;text-align:center">
+    <div style="font-size:28px;margin-bottom:10px">📅</div>
+    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">90-Dagenplan</div>
+    <div style="font-size:13px;color:var(--text-muted);line-height:1.5">Week-voor-week plan met doelen, KPI's en resultaten</div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;text-align:center">
+    <div style="font-size:28px;margin-bottom:10px">🤖</div>
+    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">AI Coach</div>
+    <div style="font-size:13px;color:var(--text-muted);line-height:1.5">Altijd beschikbaar om uit te dagen en te adviseren</div>
+  </div>
+</div>
+</div>
+
+<!-- AUTH -->
+<div class="screen" id="screen-auth">
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">SB</div>
+      <h2>Strategieboost AI</h2>
+      <p>Jouw digitale strategisch adviseur</p>
+    </div>
+    <div class="auth-error" id="authError"></div>
+    <div id="authFormArea">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login')">Inloggen</div>
+        <div class="auth-tab" onclick="switchAuthTab('register')">Registreren</div>
+      </div>
+      <div id="authLoginForm">
+        <div class="form-group">
+          <label class="form-label">E-mailadres</label>
+          <input class="form-input" type="email" id="loginEmail" placeholder="naam@bedrijf.nl" autocomplete="email">
+        </div>
+        <button class="btn-full btn-primary-full" onclick="doMagicLink()">Stuur inloglink →</button>
+        <div class="auth-divider">of</div>
+        <button class="btn-google" onclick="doGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Doorgaan met Google
+        </button>
+      </div>
+      <div id="authRegisterForm" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Naam</label>
+          <input class="form-input" type="text" id="registerName" placeholder="Jan de Vries">
+        </div>
+        <div class="form-group">
+          <label class="form-label">E-mailadres</label>
+          <input class="form-input" type="email" id="registerEmail" placeholder="naam@bedrijf.nl">
+        </div>
+        <button class="btn-full btn-primary-full" onclick="doRegister()">Account aanmaken →</button>
+        <div class="auth-divider">of</div>
+        <button class="btn-google" onclick="doGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Doorgaan met Google
+        </button>
+      </div>
+    </div>
+    <div id="authSuccess" style="display:none" class="auth-success">
+      <div class="auth-success-icon">📬</div>
+      <h3>Check je inbox</h3>
+      <p>We hebben een inloglink gestuurd naar <strong id="sentToEmail"></strong>. Klik de link om in te loggen.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MY SCANS -->
+<div class="screen" id="screen-myscans">
+<div class="my-scans">
+  <div class="page-header">
+    <h2>Mijn Bedrijfsscans</h2>
+    <p>Overzicht van al jouw analyses en voortgang</p>
+  </div>
+  <button class="scan-new-btn" onclick="startScan()">+ Nieuwe scan starten</button>
+  <div class="scan-list" id="scanList">
+    <div style="text-align:center;padding:40px;color:var(--text-muted)">Laden...</div>
+  </div>
+</div>
+</div>
+
+<!-- SCAN -->
+<div class="screen" id="screen-scan">
+<div class="scan-container">
+  <div class="scan-header">
+    <h2>Bedrijfsscan</h2>
+    <div class="save-indicator"><div class="save-dot" id="saveDot"></div><span id="saveLabel">Opgeslagen</span></div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="scanProgress" style="width:3%"></div></div>
+  <div class="progress-meta"><span id="progressLabel">Vraag 1 van 35</span><span id="progressPct">3%</span></div>
+  <div class="section-tabs" id="sectionTabs">
+    <div class="section-pill active">Bedrijf</div>
+    <div class="section-pill">Financiën</div>
+    <div class="section-pill">Markt</div>
+    <div class="section-pill">Mensen</div>
+    <div class="section-pill">Marketing</div>
+    <div class="section-pill">Processen & AI</div>
+    <div class="section-pill">Ambitie</div>
+  </div>
+  <div id="questionArea"></div>
+  <div class="q-nav">
+    <button class="btn-nav btn-prev" id="btnPrev" onclick="prevQ()" style="display:none">← Vorige</button>
+    <button class="btn-nav btn-next" id="btnNext" onclick="nextQ()">Volgende →</button>
+  </div>
+</div>
+</div>
+
+<!-- ANALYZING -->
+<div class="screen" id="screen-analyzing">
+<div class="analyzing">
+  <div class="loader-ring"></div>
+  <h2 style="font-size:22px;font-weight:800;margin-bottom:8px">AI analyseert jouw bedrijf</h2>
+  <p style="font-size:14px;color:var(--text-muted)">Even geduld. De AI verwerkt al jouw antwoorden en genereert een persoonlijk strategisch rapport.</p>
+  <div class="ai-steps" id="aiSteps">
+    <div class="ai-step"><div class="step-icon active" id="si0">⚡</div><span class="step-text active" id="st0">Bedrijfsprofiel analyseren...</span></div>
+    <div class="ai-step"><div class="step-icon pending" id="si1">📊</div><span class="step-text" id="st1">SWOT & BMC genereren</span></div>
+    <div class="ai-step"><div class="step-icon pending" id="si2">🎯</div><span class="step-text" id="st2">Prioriteiten bepalen</span></div>
+    <div class="ai-step"><div class="step-icon pending" id="si3">📅</div><span class="step-text" id="st3">90-dagenplan opstellen</span></div>
+    <div class="ai-step"><div class="step-icon pending" id="si4">📢</div><span class="step-text" id="st4">Marketingstrategie genereren</span></div>
+    <div class="ai-step"><div class="step-icon pending" id="si5">✅</div><span class="step-text" id="st5">Rapport opslaan in Supabase</span></div>
+  </div>
+</div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+<div class="module-tabs">
+  <div class="mod-tab active" onclick="switchTab('dashboard')">Dashboard</div>
+  <div class="mod-tab" onclick="switchTab('swot')">Strategische Analyse</div>
+  <div class="mod-tab" onclick="switchTab('matrix')">Prioriteiten</div>
+  <div class="mod-tab" onclick="switchTab('plan')">90-Dagenplan</div>
+  <div class="mod-tab" onclick="switchTab('marketing')">Marketing</div>
+</div>
+<div class="mod-panel active" id="tab-dashboard">
+<div class="dashboard">
+  <div class="dash-header">
+    <div class="dash-title"><h2>Strategisch Dashboard</h2><p>Analyse voor <strong id="companyName">jouw bedrijf</strong></p></div>
+    <div class="dash-actions">
+      <button class="btn-dash" onclick="showScreen('myscans')">← Mijn scans</button>
+      <button class="btn-dash primary" onclick="showScreen('coach')">Chat met AI Coach</button>
+    </div>
+  </div>
+  <div class="scores-grid" id="scoresGrid"></div>
+  <div style="margin-bottom:20px"><div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px">🎯 Top 3 Acties met Hoogste Impact</div><div id="topActions"></div></div>
+  <div class="card"><div class="card-title">Strategisch Profiel</div><canvas id="radarChart" width="380" height="280" style="max-width:100%;display:block;margin:0 auto"></canvas></div>
+</div>
+</div>
+<div class="mod-panel" id="tab-swot">
+<div class="dashboard">
+  <div style="margin-bottom:20px"><h3 style="font-size:18px;font-weight:800;margin-bottom:6px">Strategische Analyse</h3><p style="font-size:14px;color:var(--text-muted)">SWOT en Business Model Canvas op basis van jouw bedrijfsscan.</p></div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">SWOT-analyse</div><div class="swot-grid" id="swotGrid"></div></div>
+    <div class="card"><div class="card-title">Business Model Canvas</div><div id="bmcArea"></div></div>
+  </div>
+</div>
+</div>
+<div class="mod-panel" id="tab-matrix">
+<div class="dashboard">
+  <div style="margin-bottom:20px"><h3 style="font-size:18px;font-weight:800;margin-bottom:6px">Prioriteitenmatrix</h3><p style="font-size:14px;color:var(--text-muted)">Focus op kwadrant 1: hoge impact, weinig moeite.</p></div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Impact vs. Moeite</div>
+      <div style="position:relative;padding-left:28px">
+        <div class="matrix-label-y">← Minder · Meer moeite →</div>
+        <div class="matrix-wrap" id="matrixWrap">
+          <div class="matrix-bg"><div class="matrix-q q1">🚀 Nu doen</div><div class="matrix-q q2">📋 Plannen</div><div class="matrix-q q3">⚡ Delegeren</div><div class="matrix-q q4">🗑 Later</div></div>
+          <div id="matrixDots"></div>
+        </div>
+        <div class="matrix-labels-x"><span>Weinig impact</span><span>Hoge impact →</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">Acties per kwadrant</div><div id="matrixList"></div></div>
+  </div>
+</div>
+</div>
+<div class="mod-panel" id="tab-plan">
+<div class="dashboard">
+  <div style="margin-bottom:20px"><h3 style="font-size:18px;font-weight:800;margin-bottom:6px">90-Dagenplan</h3><p style="font-size:14px;color:var(--text-muted)">Week-voor-week plan met doelen, acties en KPI's.</p></div>
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+      <span class="week-phase phase-1">Fase 1: Fundament (wk 1-4)</span>
+      <span class="week-phase phase-2">Fase 2: Versnelling (wk 5-9)</span>
+      <span class="week-phase phase-3">Fase 3: Optimalisatie (wk 10-13)</span>
+    </div>
+    <div id="weekPlan"></div>
+  </div>
+</div>
+</div>
+<div class="mod-panel" id="tab-marketing">
+<div class="dashboard">
+  <div style="margin-bottom:20px"><h3 style="font-size:18px;font-weight:800;margin-bottom:6px">Marketingstrategie</h3><p style="font-size:14px;color:var(--text-muted)">Positionering, contentstrategie en LinkedIn op maat.</p></div>
+  <div id="marketingContent"></div>
+</div>
+</div>
+</div>
+
+<!-- COACH -->
+<div class="screen" id="screen-coach">
+<div class="coach-container">
+  <div class="coach-header">
+    <h2>🤖 AI Strategiecoach</h2>
+    <p>Ik daag je uit, stel vragen en help je betere beslissingen te nemen.</p>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div>
+    <div class="chat-input-wrap">
+      <textarea class="chat-input" id="chatInput" placeholder="Stel een vraag of beschrijf een situatie..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+      <button class="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// CONFIG — replace these with your Supabase project values
+// ============================================================
+const SUPABASE_URL  = 'https://nexfgdjkjibzynflqocz.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5leGZnZGpramlienluZmxxb2N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzNzc2MDgsImV4cCI6MjA5Nzk1MzYwOH0.d5QtjM1nLNOmdInZpHko9uSfNztut-6CNVyYRVtj__M';
+
+// ============================================================
+// SUPABASE INIT
+// ============================================================
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+
+// ============================================================
+// APP STATE
+// ============================================================
+const S = {
+  user: null,
+  session: null,
+  currentScanId: null,
+  currentQ: 0,
+  answers: {},
+  result: null,
+  coachSessionId: null,
+  chatHistory: [],
+  saveTimer: null,
+};
+
+// ============================================================
+// AUTH
+// ============================================================
+sb.auth.onAuthStateChange(async (event, session) => {
+  S.session = session;
+  S.user    = session?.user ?? null;
+  updateNavForAuth();
+  if (event === 'SIGNED_IN') {
+    showToast('Welkom terug!', 'success');
+    await loadUserProfile();
+  }
+});
+
+async function loadUserProfile() {
+  if (!S.user) return;
+  const { data } = await sb.from('profiles').select('*').eq('id', S.user.id).single();
+  if (data) {
+    const initials = (data.full_name || data.email || 'U').slice(0, 2).toUpperCase();
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('dropdownName').textContent = data.full_name || 'Gebruiker';
+    document.getElementById('dropdownEmail').textContent = data.email || '';
+  }
+}
+
+function updateNavForAuth() {
+  const loggedIn = !!S.user;
+  document.getElementById('navLoginBtn').style.display = loggedIn ? 'none' : '';
+  document.getElementById('userMenu').style.display    = loggedIn ? '' : 'none';
+  document.getElementById('navMyScans').style.display  = loggedIn ? '' : 'none';
+}
+
+async function doMagicLink() {
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { showAuthError('Vul een e-mailadres in.'); return; }
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href } });
+  if (error) { showAuthError(error.message); return; }
+  document.getElementById('sentToEmail').textContent = email;
+  document.getElementById('authFormArea').style.display = 'none';
+  document.getElementById('authSuccess').style.display = '';
+}
+
+async function doRegister() {
+  const email = document.getElementById('registerEmail').value.trim();
+  const name  = document.getElementById('registerName').value.trim();
+  if (!email) { showAuthError('Vul een e-mailadres in.'); return; }
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: window.location.href, data: { full_name: name } }
+  });
+  if (error) { showAuthError(error.message); return; }
+  document.getElementById('sentToEmail').textContent = email;
+  document.getElementById('authFormArea').style.display = 'none';
+  document.getElementById('authSuccess').style.display = '';
+}
+
+async function doGoogleLogin() {
+  await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+}
+
+async function doSignOut() {
+  await sb.auth.signOut();
+  S.user = null; S.session = null;
+  showScreen('home');
+  showToast('Je bent uitgelogd.');
+  closeDropdown();
+}
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t, i) => t.classList.toggle('active', i === (tab === 'login' ? 0 : 1)));
+  document.getElementById('authLoginForm').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('authRegisterForm').style.display = tab === 'register' ? '' : 'none';
+  hideAuthError();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('authError');
+  el.textContent = msg; el.style.display = '';
+}
+function hideAuthError() { document.getElementById('authError').style.display = 'none'; }
+
+// ============================================================
+// SCAN — QUESTIONS
+// ============================================================
+const QUESTIONS = [
+  {sec:0,type:'text',    q:'Wat is de naam van je bedrijf?',key:'company_name'},
+  {sec:0,type:'select',  q:'In welke sector ben je actief?',key:'sector',opts:['Zakelijke dienstverlening','IT & Software','Zorg & Welzijn','Handel & Retail','Industrie & Productie','Bouw & Installatie','Horeca & Toerisme','Financiële diensten','Overig']},
+  {sec:0,type:'select',  q:'Hoeveel medewerkers heeft jouw bedrijf?',key:'employees',opts:['1-5','6-15','16-30','31-50','51-100','100+']},
+  {sec:0,type:'select',  q:'Hoe lang bestaat het bedrijf?',key:'age',opts:['< 1 jaar','1-3 jaar','3-5 jaar','5-10 jaar','10-20 jaar','20+ jaar']},
+  {sec:0,type:'radio',   q:'Primaire bedrijfsvorm?',key:'biz_type',opts:['B2B','B2C','Beide']},
+  {sec:1,type:'select',  q:'Wat is de jaaromzet?',key:'revenue',opts:['< €250k','€250k-€500k','€500k-€1M','€1M-€2,5M','€2,5M-€5M','€5M-€10M','> €10M']},
+  {sec:1,type:'scale',   q:'Hoe tevreden ben je met de winstmarge?',sub:'1 = Ontevreden · 10 = Zeer tevreden',key:'margin_score'},
+  {sec:1,type:'radio',   q:'Is de omzet het afgelopen jaar gegroeid?',key:'growth',opts:['Sterk (>15%)','Matig (5-15%)','Gelijk gebleven','Gedaald']},
+  {sec:1,type:'radio',   q:'Hoe is de cashflowsituatie?',key:'cashflow',opts:['Uitstekend','Goed','Acceptabel','Zorgelijk']},
+  {sec:1,type:'scale',   q:'Inzicht in financiële prestaties?',sub:'1 = Slecht · 10 = Volledig',key:'financial_insight'},
+  {sec:2,type:'textarea',q:'Wie zijn je belangrijkste klanten?',sub:'Type, sector, omvang.',key:'customers'},
+  {sec:2,type:'scale',   q:'Hoe sterk is jullie concurrentiepositie?',sub:'1 = Zwak · 10 = Marktleider',key:'competitive_pos'},
+  {sec:2,type:'radio',   q:'Belangrijkste concurrentievoordeel?',key:'usp',opts:['Prijs','Kwaliteit','Service','Specialisatie','Snelheid','Netwerk','Innovatie']},
+  {sec:2,type:'scale',   q:'Hoe groot is de markt?',sub:'1 = Niche · 10 = Grote markt',key:'market_size'},
+  {sec:2,type:'textarea',q:'Grootste uitdagingen in jouw markt?',key:'market_challenges'},
+  {sec:3,type:'scale',   q:'Hoe tevreden zijn je medewerkers?',sub:'1 = Ontevreden · 10 = Zeer betrokken',key:'employee_satisfaction'},
+  {sec:3,type:'radio',   q:'Hoe is het personeelsverloop?',key:'turnover',opts:['Laag (<5%/jaar)','Normaal (5-15%)','Hoog (>15%)','Onbekend']},
+  {sec:3,type:'scale',   q:'Kwaliteit van het managementteam?',sub:'1 = Zwak · 10 = Sterk',key:'management_quality'},
+  {sec:3,type:'radio',   q:'Wervingssituatie?',key:'hiring',opts:['Geen problemen','Licht krap','Moeilijk','Zeer problematisch']},
+  {sec:3,type:'scale',   q:'Kennisborging en procesbeschrijvingen?',sub:'1 = Alles in hoofden · 10 = Volledig geborgd',key:'knowledge_mgmt'},
+  {sec:4,type:'scale',   q:'Hoe effectief is jullie marketing?',sub:'1 = Nauwelijks · 10 = Zeer effectief',key:'marketing_eff'},
+  {sec:4,type:'radio',   q:'Primaire bron van nieuwe leads?',key:'lead_gen',opts:['Mond-tot-mond','LinkedIn & Social','SEO & Website','Actieve acquisitie','Events & netwerk','Combinatie']},
+  {sec:4,type:'scale',   q:'Hoe sterk is jullie online aanwezigheid?',sub:'1 = Nauwelijks · 10 = Dominant',key:'online_presence'},
+  {sec:4,type:'scale',   q:'Hoe effectief is het salesproces?',sub:'1 = Ongestructureerd · 10 = Goed geolied',key:'sales_eff'},
+  {sec:4,type:'radio',   q:'Gemiddelde doorlooptijd verkooptraject?',key:'sales_cycle',opts:['< 1 week','1-4 weken','1-3 maanden','3-6 maanden','> 6 maanden']},
+  {sec:5,type:'scale',   q:'Hoe gestandaardiseerd zijn jullie processen?',sub:'1 = Ad-hoc · 10 = Volledig',key:'process_std'},
+  {sec:5,type:'radio',   q:'AI-gebruik in jullie bedrijf?',key:'ai_use',opts:['Nog niet','Experimenteel','Gedeeltelijk','Structureel geïntegreerd']},
+  {sec:5,type:'scale',   q:'Systemenintegratie?',sub:'1 = Eilanden · 10 = Volledig geïntegreerd',key:'systems_int'},
+  {sec:5,type:'radio',   q:'Grootste procesknelpunt?',key:'process_bottleneck',opts:['Interne communicatie','Klantopvolging','Rapportage & data','Facturatie','Projectbeheer','Kwaliteitscontrole']},
+  {sec:5,type:'scale',   q:'Data-kwaliteit en -gebruik?',sub:'1 = Geen data-werken · 10 = Volledig data-driven',key:'data_quality'},
+  {sec:6,type:'radio',   q:'Primaire groeidoelstelling komende 3 jaar?',key:'growth_goal',opts:['Omzetgroei (>25%)','Winstverbetering','Internationalisering','Nieuwe producten','Overname/fusie','Stabiel houden','Klaar voor verkoop']},
+  {sec:6,type:'scale',   q:'Urgentie tot verandering?',sub:'1 = Geen urgentie · 10 = Direct actie nodig',key:'urgency'},
+  {sec:6,type:'textarea',q:'Grootste belemmering voor groei?',key:'growth_blocker'},
+  {sec:6,type:'scale',   q:'Hoe scoor jij jezelf op strategisch denken?',sub:'1 = Meer uitvoerder · 10 = Sterke strateeg',key:'strategic_score'},
+  {sec:6,type:'textarea',q:'Wat wil je over 90 dagen bereikt hebben?',sub:'Wees zo concreet mogelijk.',key:'ninety_day_goal'},
+];
+
+const SEC_LABELS = ['Bedrijf','Financiën','Markt','Mensen','Marketing','Processen & AI','Ambitie'];
+
+function renderQuestion() {
+  const q   = QUESTIONS[S.currentQ];
+  const tot = QUESTIONS.length;
+  const pct = Math.round(((S.currentQ + 1) / tot) * 100);
+
+  document.getElementById('scanProgress').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Vraag ${S.currentQ + 1} van ${tot}`;
+  document.getElementById('progressPct').textContent   = pct + '%';
+
+  // Section pills
+  document.querySelectorAll('.section-pill').forEach((p, i) => {
+    const anyDone = QUESTIONS.some((qq, qi) => qq.sec === i && qi < S.currentQ && S.answers[qq.key]);
+    p.className = 'section-pill' + (i === q.sec ? ' active' : anyDone ? ' done' : '');
+  });
+
+  const val = S.answers[q.key] ?? '';
+  let html = `<div class="q-card">
+    <div class="q-number">${SEC_LABELS[q.sec]}</div>
+    <div class="q-text">${q.q}</div>`;
+  if (q.sub) html += `<div class="q-sub">${q.sub}</div>`;
+
+  if (q.type === 'text') {
+    html += `<input class="input-field" type="text" id="qInput" value="${val}" placeholder="Jouw antwoord..." oninput="S.answers['${q.key}']=this.value;scheduleSave()">`;
+  } else if (q.type === 'textarea') {
+    html += `<textarea class="textarea-field" id="qInput" placeholder="Beschrijf..." oninput="S.answers['${q.key}']=this.value;scheduleSave()">${val}</textarea>`;
+  } else if (q.type === 'select') {
+    html += `<select class="select-field" id="qInput" onchange="S.answers['${q.key}']=this.value;scheduleSave()"><option value="">Selecteer...</option>`;
+    q.opts.forEach(o => html += `<option value="${o}" ${val===o?'selected':''}>${o}</option>`);
+    html += `</select>`;
+  } else if (q.type === 'radio') {
+    html += `<div class="radio-group">`;
+    q.opts.forEach(o => {
+      html += `<div class="radio-option ${val===o?'selected':''}" onclick="pickRadio('${q.key}','${o}',this)">
+        <div class="radio-dot"></div><span class="radio-label">${o}</span></div>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'scale') {
+    html += `<div class="scale-row">`;
+    for (let i = 1; i <= 10; i++) {
+      html += `<div class="scale-btn ${val==i?'sel':''}" onclick="pickScale('${q.key}',${i},this)">${i}</div>`;
+    }
+    html += `</div><div class="scale-labels"><span>Laag</span><span>Hoog</span></div>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('questionArea').innerHTML = html;
+  document.getElementById('btnPrev').style.display = S.currentQ > 0 ? 'block' : 'none';
+  document.getElementById('btnNext').textContent = S.currentQ === tot - 1 ? 'Analyseer mijn bedrijf 🚀' : 'Volgende →';
+}
+
+function pickRadio(key, val, el) {
+  S.answers[key] = val;
+  el.closest('.radio-group').querySelectorAll('.radio-option').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+  scheduleSave();
+}
+function pickScale(key, val, el) {
+  S.answers[key] = val;
+  el.closest('.scale-row').querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+  scheduleSave();
+}
+
+function nextQ() {
+  if (S.currentQ === QUESTIONS.length - 1) { startAnalysis(); return; }
+  S.currentQ++;
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+function prevQ() { if (S.currentQ > 0) { S.currentQ--; renderQuestion(); } }
+
+// ============================================================
+// AUTO-SAVE
+// ============================================================
+function scheduleSave() {
+  setSaveDot('saving');
+  clearTimeout(S.saveTimer);
+  S.saveTimer = setTimeout(doSave, 1500);
+}
+
+async function doSave() {
+  if (!S.user) return; // not logged in, skip
+  const title = S.answers['company_name'] ? `Scan ${S.answers['company_name']}` : 'Bedrijfsscan';
+  const payload = {
+    user_id:   S.user.id,
+    title,
+    answers:   S.answers,
+    current_q: S.currentQ,
+    status:    'in_progress',
+    updated_at: new Date().toISOString(),
+  };
+  if (S.currentScanId) {
+    await sb.from('scans').update(payload).eq('id', S.currentScanId);
+  } else {
+    const { data } = await sb.from('scans').insert(payload).select().single();
+    if (data) S.currentScanId = data.id;
+  }
+  setSaveDot('saved');
+}
+
+function setSaveDot(state) {
+  const dot   = document.getElementById('saveDot');
+  const label = document.getElementById('saveLabel');
+  if (state === 'saving') { dot.classList.add('saving'); label.textContent = 'Opslaan...'; }
+  else { dot.classList.remove('saving'); label.textContent = 'Opgeslagen'; }
+}
+
+// ============================================================
+// ANALYSIS
+// ============================================================
+function startAnalysis() {
+  showScreen('analyzing');
+  const steps = [0,1,2,3,4,5];
+  const labels = ['Bedrijfsprofiel analyseren...','SWOT & BMC genereren...','Prioriteiten bepalen...','90-dagenplan opstellen...','Marketingstrategie genereren...','Rapport opslaan...'];
+  let si = 0;
+  function next() {
+    if (si > 0) {
+      document.getElementById(`st${si-1}`).textContent = labels[si-1].replace('...','✓');
+      document.getElementById(`st${si-1}`).className  = 'step-text done';
+      document.getElementById(`si${si-1}`).className  = 'step-icon done';
+    }
+    if (si < steps.length) {
+      document.getElementById(`st${si}`).className = 'step-text active';
+      document.getElementById(`si${si}`).className = 'step-icon active';
+      si++;
+      setTimeout(next, 850 + Math.random() * 500);
+    } else {
+      setTimeout(runAnalysis, 300);
+    }
+  }
+  next();
+}
+
+async function runAnalysis() {
+  const company = S.answers.company_name || 'Jouw bedrijf';
+  document.getElementById('companyName').textContent = company;
+
+  try {
+    let result;
+    if (S.session) {
+      // Logged in: call secure Edge Function
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/ai-proxy`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${S.session.access_token}`,
+        },
+        body: JSON.stringify({
+          action: 'analyze',
+          payload: { ...S.answers, scan_id: S.currentScanId },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Analysefout');
+      const raw = data.content?.map(c => c.text || '').join('') || '';
+      result = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    } else {
+      // Not logged in: call Anthropic directly (demo mode)
+      result = await callAnthropicDirect(S.answers);
+    }
+    S.result = result;
+    renderResults(result, company);
+    showScreen('results');
+    // Reveal nav items
+    document.getElementById('navResults').style.display = '';
+    document.getElementById('navCoach').style.display   = '';
+  } catch (e) {
+    console.error(e);
+    const demo = getDemoData();
+    S.result = demo;
+    renderResults(demo, company);
+    showScreen('results');
+    showToast('Demo-resultaten geladen (verbinding mislukt)', 'error');
+  }
+}
+
+async function callAnthropicDirect(answers) {
+  const a = answers;
+  const prompt = buildPrompt(a);
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] }),
+  });
+  const data = await res.json();
+  const raw = data.content?.map(c => c.text || '').join('') || '';
+  return JSON.parse(raw.replace(/```json|```/g, '').trim());
+}
+
+function buildPrompt(a) {
+  return `Je bent een senior strategieconsultant. Analyseer dit MKB-bedrijf en geef uitsluitend een JSON-object terug.
+
+Bedrijf: ${a.company_name||'?'} | Sector: ${a.sector||'?'} | Medewerkers: ${a.employees||'?'} | Omzet: ${a.revenue||'?'}
+Groei: ${a.growth||'?'} | Cashflow: ${a.cashflow||'?'} | Marge: ${a.margin_score||'?'}/10
+Klanten: ${a.customers||'?'} | USP: ${a.usp||'?'} | Concurrentiepositie: ${a.competitive_pos||'?'}/10
+Marketing: ${a.marketing_eff||'?'}/10 | Online: ${a.online_presence||'?'}/10 | Sales: ${a.sales_eff||'?'}/10
+AI-gebruik: ${a.ai_use||'?'} | Processen: ${a.process_std||'?'}/10 | Data: ${a.data_quality||'?'}/10
+Groeidoel: ${a.growth_goal||'?'} | Urgentie: ${a.urgency||'?'}/10
+Belemmering: ${a.growth_blocker||'?'} | 90-daags doel: ${a.ninety_day_goal||'?'}
+
+Geef ALLEEN dit JSON terug (geen uitleg):
+{"scores":{"strategie":0,"marketing":0,"sales":0,"innovatie":0,"ai_volwassenheid":0,"groeipotentie":0,"risico":0},"swot":{"sterktes":["","",""],"zwaktes":["","",""],"kansen":["","",""],"bedreigingen":["",""]},"top_acties":[{"titel":"","sub":"","impact":"Hoog","kwadrant":1},{"titel":"","sub":"","impact":"Hoog","kwadrant":1},{"titel":"","sub":"","impact":"Midden","kwadrant":2}],"matrix_items":[{"label":"","impact":0,"moeite":0,"kwadrant":1},{"label":"","impact":0,"moeite":0,"kwadrant":1},{"label":"","impact":0,"moeite":0,"kwadrant":2},{"label":"","impact":0,"moeite":0,"kwadrant":3},{"label":"","impact":0,"moeite":0,"kwadrant":4},{"label":"","impact":0,"moeite":0,"kwadrant":4}],"bmc":{"partners":"","activiteiten":"","resources":"","waardepropositie":"","klantrelaties":"","kanalen":"","klantgroepen":"","kostenstructuur":"","inkomstenstromen":""},"week_plan":[{"week":"Wk 1-2","fase":1,"titel":"","acties":"","kpi":""},{"week":"Wk 3-4","fase":1,"titel":"","acties":"","kpi":""},{"week":"Wk 5-6","fase":2,"titel":"","acties":"","kpi":""},{"week":"Wk 7-9","fase":2,"titel":"","acties":"","kpi":""},{"week":"Wk 10-11","fase":3,"titel":"","acties":"","kpi":""},{"week":"Wk 12-13","fase":3,"titel":"","acties":"","kpi":""}],"marketing":{"positionering":"","waardepropositie":"","doelgroep":"","linkedin_strategie":["","",""],"content_themas":["","","","",""],"seo_focuswoorden":["","","","",""]},"coach_opening":"","samenvatting":""}`;
+}
+
+// ============================================================
+// RENDER RESULTS
+// ============================================================
+const SCORE_CONFIG = {
+  strategie:      { label:'Strategiescore',    cls:'blue',   fill:'#2E7CF6' },
+  marketing:      { label:'Marketingscore',    cls:'teal',   fill:'#0D9488' },
+  sales:          { label:'Salesscore',        cls:'green',  fill:'#10B981' },
+  innovatie:      { label:'Innovatiescore',    cls:'purple', fill:'#7C3AED' },
+  ai_volwassenheid:{ label:'AI-volwassenheid', cls:'indigo', fill:'#4F46E5' },
+  groeipotentie:  { label:'Groeipotentie',     cls:'green',  fill:'#10B981' },
+  risico:         { label:'Risicoscore',       cls:'amber',  fill:'#F59E0B' },
+};
+
+function scoreLabel(v) {
+  return v>=80?'Uitstekend':v>=65?'Goed':v>=50?'Voldoende':v>=35?'Aandacht nodig':'Kritiek';
+}
+
+function renderResults(r, company) {
+  // Scores
+  let sh = '';
+  for (const [k, cfg] of Object.entries(SCORE_CONFIG)) {
+    const v = r.scores[k] ?? 0;
+    sh += `<div class="score-card ${cfg.cls}"><div class="score-label">${cfg.label}</div>
+      <div class="score-num">${v}</div><div class="score-sub">${scoreLabel(v)}</div>
+      <div class="score-bar"><div class="score-bar-fill" style="width:${v}%;background:${cfg.fill}"></div></div></div>`;
+  }
+  document.getElementById('scoresGrid').innerHTML = sh;
+
+  // Top actions
+  const colors = ['#EF4444','#F59E0B','#10B981'];
+  document.getElementById('topActions').innerHTML = r.top_acties.map((a, i) => `
+    <div class="action-item">
+      <div class="action-rank" style="background:${colors[i]}">${i+1}</div>
+      <div style="flex:1"><div class="action-title">${a.titel}</div><div class="action-sub">${a.sub}</div></div>
+      <span class="impact-badge ${a.impact==='Hoog'?'impact-high':'impact-med'}">${a.impact}</span>
+    </div>`).join('');
+
+  // Radar
+  requestAnimationFrame(() => drawRadar(r.scores));
+
+  // SWOT
+  const s = r.swot;
+  const swotCfg = [['Sterktes','sterktes','#10B981','swot-s'],['Zwaktes','zwaktes','#F59E0B','swot-w'],['Kansen','kansen','#2E7CF6','swot-o'],['Bedreigingen','bedreigingen','#EF4444','swot-t']];
+  document.getElementById('swotGrid').innerHTML = swotCfg.map(([lbl,key,clr,cls]) =>
+    `<div class="swot-cell ${cls}"><div class="swot-label">${lbl}</div>${(s[key]||[]).map(x =>
+      `<div class="swot-item"><div class="swot-dot" style="background:${clr}"></div>${x}</div>`).join('')}</div>`
+  ).join('');
+
+  // BMC
+  const b = r.bmc || {};
+  document.getElementById('bmcArea').innerHTML = `
+    <div class="bmc-outer">
+      <div class="bmc-cell"><h4>Kernpartners</h4><p>${b.partners||''}</p></div>
+      <div class="bmc-inner">
+        <div class="bmc-cell"><h4>Kernactiviteiten</h4><p>${b.activiteiten||''}</p></div>
+        <div class="bmc-cell" style="grid-column:1;grid-row:2"><h4>Kernmiddelen</h4><p>${b.resources||''}</p></div>
+      </div>
+      <div class="bmc-cell" style="grid-row:span 2"><h4>Waardepropositie</h4><p style="font-weight:600">${b.waardepropositie||''}</p></div>
+      <div class="bmc-inner" style="display:flex;flex-direction:column;gap:1px">
+        <div class="bmc-cell"><h4>Klantrelaties</h4><p>${b.klantrelaties||''}</p></div>
+        <div class="bmc-cell"><h4>Kanalen</h4><p>${b.kanalen||''}</p></div>
+      </div>
+      <div class="bmc-cell"><h4>Klantgroepen</h4><p>${b.klantgroepen||''}</p></div>
+    </div>
+    <div class="bmc-bottom">
+      <div class="bmc-cell"><h4>Kostenstructuur</h4><p>${b.kostenstructuur||''}</p></div>
+      <div class="bmc-cell"><h4>Inkomstenstromen</h4><p>${b.inkomstenstromen||''}</p></div>
+    </div>`;
+
+  // Matrix
+  const dotColors = ['#2E7CF6','#10B981','#7C3AED','#F59E0B','#EF4444','#0D9488'];
+  document.getElementById('matrixDots').innerHTML = (r.matrix_items||[]).map((item, i) => {
+    const left = ((item.impact/100)*88+6)+'%';
+    const top  = (100-((item.moeite/100)*88+6))+'%';
+    return `<div class="matrix-dot" style="left:${left};top:${top};background:${dotColors[i%dotColors.length]}" title="${item.label}">${item.label.slice(0,7)}</div>`;
+  }).join('');
+
+  const qL = {1:'🚀 Nu doen',2:'📋 Plannen',3:'⚡ Delegeren',4:'🗑 Later'};
+  const grouped = {};
+  (r.matrix_items||[]).forEach(m => { if(!grouped[m.kwadrant]) grouped[m.kwadrant]=[]; grouped[m.kwadrant].push(m.label); });
+  document.getElementById('matrixList').innerHTML = [1,2,3,4].filter(q=>grouped[q]).map(q =>
+    `<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px">${qL[q]}</div>` +
+    grouped[q].map(a=>`<div style="font-size:12px;padding:6px 10px;background:var(--surface2);border-radius:6px;margin-bottom:4px">${a}</div>`).join('') + '</div>'
+  ).join('');
+
+  // Week plan
+  const phC = {1:'phase-1',2:'phase-2',3:'phase-3'};
+  const phN = {1:'Fundament',2:'Versnelling',3:'Optimalisatie'};
+  document.getElementById('weekPlan').innerHTML = (r.week_plan||[]).map(w =>
+    `<div class="week-row">
+      <div class="week-label">${w.week}</div>
+      <div class="week-bar">
+        <div class="week-bar-title"><span class="week-phase ${phC[w.fase]}">${phN[w.fase]}</span>${w.titel}</div>
+        <div class="week-bar-sub" style="margin-top:3px">${w.acties}</div>
+        <div style="font-size:11px;color:var(--accent);margin-top:4px;font-weight:600">KPI: ${w.kpi}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  // Marketing
+  const m = r.marketing || {};
+  const liArr = Array.isArray(m.linkedin_strategie) ? m.linkedin_strategie : [m.linkedin_strategie];
+  document.getElementById('marketingContent').innerHTML = `
+    <div class="mkt-grid">
+      <div class="mkt-card"><h3>🎯 Positionering</h3>
+        <div class="mkt-item"><span>→</span><span>${m.positionering||''}</span></div>
+        <div style="margin-top:10px;padding:10px;background:var(--navy);border-radius:8px;color:#fff;font-size:13px;font-weight:600;line-height:1.5">"${m.waardepropositie||''}"</div>
+      </div>
+      <div class="mkt-card"><h3>👥 Doelgroep</h3>
+        <div class="mkt-item"><span>→</span><span>${m.doelgroep||''}</span></div>
+        <div style="margin-top:10px">${(m.seo_focuswoorden||[]).map(w=>`<span class="tag blue">${w}</span>`).join('')}</div>
+      </div>
+      <div class="mkt-card"><h3>💼 LinkedIn-strategie</h3>
+        ${liArr.filter(Boolean).map(l=>`<div class="mkt-item"><span>→</span><span>${l}</span></div>`).join('')}
+      </div>
+      <div class="mkt-card"><h3>📝 Content-thema's</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${(m.content_themas||[]).map(t=>`<span class="tag purple">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+
+  // Init coach
+  initCoach(r);
+}
+
+function drawRadar(scores) {
+  const canvas = document.getElementById('radarChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2, R = Math.min(W,H)/2 - 44;
+  const keys = Object.keys(scores);
+  const vals = Object.values(scores);
+  const n = keys.length;
+  const labels = ['Strategie','Marketing','Sales','Innovatie','AI','Groei','Risico'];
+  ctx.clearRect(0,0,W,H);
+  for (let r = 1; r <= 5; r++) {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = (i/n)*Math.PI*2 - Math.PI/2;
+      const rr = R*r/5;
+      i===0 ? ctx.moveTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a)) : ctx.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));
+    }
+    ctx.closePath(); ctx.strokeStyle='#E2E8F0'; ctx.lineWidth=0.5; ctx.stroke();
+  }
+  for (let i = 0; i < n; i++) {
+    const a = (i/n)*Math.PI*2 - Math.PI/2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));
+    ctx.strokeStyle='#E2E8F0'; ctx.lineWidth=0.5; ctx.stroke();
+    ctx.fillStyle='#64748B'; ctx.font='11px -apple-system,system-ui,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(labels[i]||keys[i], cx+(R+22)*Math.cos(a), cy+(R+22)*Math.sin(a));
+  }
+  ctx.beginPath();
+  vals.forEach((v,i) => {
+    const a=(i/n)*Math.PI*2-Math.PI/2, rr=R*v/100;
+    i===0?ctx.moveTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a)):ctx.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));
+  });
+  ctx.closePath(); ctx.fillStyle='rgba(46,124,246,.15)'; ctx.fill();
+  ctx.strokeStyle='#2E7CF6'; ctx.lineWidth=2; ctx.stroke();
+  vals.forEach((v,i)=>{
+    const a=(i/n)*Math.PI*2-Math.PI/2,rr=R*v/100;
+    ctx.beginPath(); ctx.arc(cx+rr*Math.cos(a),cy+rr*Math.sin(a),3.5,0,Math.PI*2);
+    ctx.fillStyle='#2E7CF6'; ctx.fill();
+  });
+}
+
+// ============================================================
+// MY SCANS
+// ============================================================
+async function loadMyScans() {
+  if (!S.user) { showScreen('auth'); return; }
+  document.getElementById('scanList').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">Laden...</div>';
+  const { data, error } = await sb.from('scans')
+    .select('id,title,status,current_q,created_at,updated_at')
+    .eq('user_id', S.user.id)
+    .order('updated_at', { ascending: false });
+
+  if (error || !data?.length) {
+    document.getElementById('scanList').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <h3>Nog geen scans</h3>
+        <p>Start je eerste bedrijfsscan en ontvang binnen 30 minuten een volledig strategisch rapport.</p>
+        <button class="btn-primary" onclick="startScan()">Start nu gratis →</button>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('scanList').innerHTML = data.map(scan => {
+    const date = new Date(scan.updated_at).toLocaleDateString('nl-NL', {day:'numeric',month:'short',year:'numeric'});
+    const pct  = Math.round(((scan.current_q+1)/QUESTIONS.length)*100);
+    return `<div class="scan-list-item" onclick="openScan('${scan.id}','${scan.status}')">
+      <div class="scan-item-icon" style="background:${scan.status==='completed'?'#ECFDF5':'#FFFBEB'}">${scan.status==='completed'?'✅':'📝'}</div>
+      <div class="scan-item-body">
+        <div class="scan-item-title">${scan.title || 'Bedrijfsscan'}</div>
+        <div class="scan-item-sub">${date}${scan.status==='in_progress'?' · '+pct+'% voltooid':''}</div>
+      </div>
+      <span class="scan-item-status status-${scan.status}">${scan.status==='completed'?'Voltooid':'In uitvoering'}</span>
+    </div>`;
+  }).join('');
+}
+
+async function openScan(scanId, status) {
+  S.currentScanId = scanId;
+  if (status === 'completed') {
+    // Load report
+    const { data } = await sb.from('reports').select('*').eq('scan_id', scanId).single();
+    if (data) {
+      S.result = reconstructResult(data);
+      const scan = (await sb.from('scans').select('answers').eq('id',scanId).single()).data;
+      const company = scan?.answers?.company_name || 'Bedrijf';
+      document.getElementById('companyName').textContent = company;
+      renderResults(S.result, company);
+      showScreen('results');
+      document.getElementById('navResults').style.display = '';
+      document.getElementById('navCoach').style.display   = '';
+    }
+  } else {
+    // Resume scan
+    const { data } = await sb.from('scans').select('*').eq('id', scanId).single();
+    if (data) {
+      S.answers   = data.answers || {};
+      S.currentQ  = data.current_q || 0;
+      showScreen('scan');
+      renderQuestion();
+    }
+  }
+}
+
+function reconstructResult(r) {
+  return {
+    scores: { strategie: r.score_strategie, marketing: r.score_marketing, sales: r.score_sales,
+              innovatie: r.score_innovatie, ai_volwassenheid: r.score_ai,
+              groeipotentie: r.score_groei, risico: r.score_risico },
+    swot: r.swot, top_acties: r.top_acties, matrix_items: r.matrix_items,
+    bmc: r.bmc, week_plan: r.week_plan, marketing: r.marketing,
+    samenvatting: r.samenvatting, coach_opening: r.coach_opening,
+  };
+}
+
+// ============================================================
+// AI COACH
+// ============================================================
+function initCoach(result) {
+  const msgs = document.getElementById('chatMessages');
+  if (msgs && msgs.children.length === 0) {
+    const opening = result.coach_opening || 'Ik heb je scan gelezen. Wat is de allerbelangrijkste uitdaging waar je nu tegenaan loopt?';
+    addMessage('ai', opening);
+    const chips = ['Waar begin ik morgen mee?','Hoe pak ik leadgeneratie aan?','Wat zijn mijn grootste risico\'s?','Is mijn plan realistisch?'];
+    const wrap = document.createElement('div');
+    wrap.className = 'challenge-chips';
+    wrap.innerHTML = chips.map(c => `<div class="chip" onclick="sendChip(\`${c}\`)">${c}</div>`).join('');
+    msgs.lastElementChild.querySelector('.msg-bubble').insertAdjacentElement('afterend', wrap);
+  }
+}
+
+function addMessage(role, text) {
+  const msgs = document.getElementById('chatMessages');
+  const div  = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `<div class="msg-avatar ${role}">${role==='ai'?'SB':'IB'}</div><div><div class="msg-bubble">${text}</div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addTyping() {
+  const msgs = document.getElementById('chatMessages');
+  const div  = document.createElement('div');
+  div.className = 'msg ai'; div.id = 'typing';
+  div.innerHTML = `<div class="msg-avatar ai">SB</div><div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping() { document.getElementById('typing')?.remove(); }
+
+function sendChip(text) { document.getElementById('chatInput').value = text; sendMessage(); }
+function handleChatKey(e) { if (e.key==='Enter'&&!e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text  = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMessage('user', text);
+  S.chatHistory.push({ role: 'user', content: text });
+  addTyping();
+
+  const r = S.result || {};
+  const ctx = `Scores: strategie ${r.scores?.strategie}/100, marketing ${r.scores?.marketing}/100, sales ${r.scores?.sales}/100, AI ${r.scores?.ai_volwassenheid}/100.
+Top acties: ${(r.top_acties||[]).map(a=>a.titel).join(', ')}.
+Samenvatting: ${r.samenvatting||''}`;
+
+  try {
+    let reply;
+    if (S.session) {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/ai-proxy`, {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${S.session.access_token}` },
+        body: JSON.stringify({ action:'coach', payload:{ messages: S.chatHistory.slice(-8), context: ctx } }),
+      });
+      const data = await res.json();
+      reply = data.content?.map(c=>c.text||'').join('') || 'Probeer opnieuw.';
+    } else {
+      // Demo mode: direct call
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000,
+          system:`Je bent senior strategieconsultant. Context: ${ctx}. Wees direct, concreet, uitdagend. Max 120 woorden. Sluit af met een scherpe vraag.`,
+          messages: S.chatHistory.slice(-8) })
+      });
+      const data = await res.json();
+      reply = data.content?.map(c=>c.text||'').join('') || 'Probeer opnieuw.';
+    }
+    removeTyping();
+    addMessage('ai', reply);
+    S.chatHistory.push({ role:'assistant', content: reply });
+
+    // Persist chat to Supabase
+    if (S.session && S.coachSessionId) {
+      await sb.from('coach_sessions').update({ messages: S.chatHistory, updated_at: new Date().toISOString() }).eq('id', S.coachSessionId);
+    }
+  } catch(e) {
+    removeTyping();
+    addMessage('ai', 'Verbindingsfout. Controleer je verbinding en probeer opnieuw.');
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const nav = ['home','myscans','results','coach'];
+  document.querySelectorAll('.nav-tab').forEach((t, i) => t.classList.toggle('active', nav[i] === name));
+  if (name === 'scan')     renderQuestion();
+  if (name === 'myscans')  loadMyScans();
+}
+
+function switchTab(name) {
+  const tabs  = ['dashboard','swot','matrix','plan','marketing'];
+  document.querySelectorAll('.mod-tab').forEach((t,i) => t.classList.toggle('active', tabs[i]===name));
+  document.querySelectorAll('.mod-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name === 'dashboard') requestAnimationFrame(() => drawRadar(S.result?.scores || {}));
+}
+
+function startScan() {
+  S.currentQ  = 0;
+  S.answers   = {};
+  S.currentScanId = null;
+  S.result    = null;
+  S.chatHistory = [];
+  document.getElementById('chatMessages').innerHTML = '';
+  showScreen('scan');
+}
+
+function loadDemoResults() {
+  const demo = getDemoData();
+  S.result = demo;
+  document.getElementById('companyName').textContent = 'Voorbeeld BV';
+  renderResults(demo, 'Voorbeeld BV');
+  showScreen('results');
+  document.getElementById('navResults').style.display = '';
+  document.getElementById('navCoach').style.display   = '';
+}
+
+// ============================================================
+// DROPDOWN
+// ============================================================
+function toggleDropdown() { document.getElementById('userDropdown').classList.toggle('open'); }
+function closeDropdown()  { document.getElementById('userDropdown').classList.remove('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('.user-menu')) closeDropdown(); });
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast' + (type?' '+type:'');
+  requestAnimationFrame(() => { t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); });
+}
+
+// ============================================================
+// DEMO DATA
+// ============================================================
+function getDemoData() {
+  return {
+    scores:{strategie:67,marketing:54,sales:71,innovatie:43,ai_volwassenheid:28,groeipotentie:78,risico:38},
+    swot:{
+      sterktes:['Sterke klantrelaties en hoog herhalingspercentage','Duidelijke specialisatie in de markt','Ervaren kernteam met diepgaande sectorkennis'],
+      zwaktes:['Beperkte online zichtbaarheid en leadgeneratie','Weinig gestandaardiseerde processen','Afhankelijkheid van enkele grote klanten'],
+      kansen:['Groeiende vraag naar digitale dienstverlening','AI-integratie als differentiator','Uitbreiding naar aangrenzende doelgroepen'],
+      bedreigingen:['Toenemende concurrentie van grotere spelers','Stijgende personeelskosten','Marktdruk op tarieven']
+    },
+    top_acties:[
+      {titel:'Structurele leadgeneratie opzetten',sub:'Implementeer wekelijks LinkedIn-contentplan en activeer CRM voor lead-opvolging.',impact:'Hoog',kwadrant:1},
+      {titel:'Klantretentie verbeteren',sub:'Introduceer kwartaalgesprekken met top-10 klanten en meet NPS actief.',impact:'Hoog',kwadrant:1},
+      {titel:'Procesautomatisering starten',sub:'Automatiseer rapportage met AI-tools om 20% tijdwinst te realiseren.',impact:'Midden',kwadrant:2}
+    ],
+    matrix_items:[
+      {label:'LinkedIn content',impact:82,moeite:25,kwadrant:1},{label:'CRM inrichten',impact:75,moeite:40,kwadrant:1},
+      {label:'Klantgesprekken',impact:90,moeite:30,kwadrant:1},{label:'Website SEO',impact:60,moeite:65,kwadrant:2},
+      {label:'Nieuw product',impact:85,moeite:85,kwadrant:4},{label:'Admin automatiseren',impact:45,moeite:35,kwadrant:3}
+    ],
+    bmc:{
+      partners:'Strategische partners in IT en marketing. Leveranciersnetwerk voor gespecialiseerde kennis.',
+      activiteiten:'Advisering, implementatie en klantbegeleiding. Kennisdeling via content en events.',
+      resources:'Expertteam, methodologie en klantrelaties. Propriëtaire tools en data.',
+      waardepropositie:'Wij helpen MKB-directeuren sneller betere strategische beslissingen te nemen met AI-ondersteuning.',
+      klantrelaties:'Persoonlijk advies met digitale zelfbedieningstools.',
+      kanalen:'Direct salesgesprekken, LinkedIn en mond-tot-mondreclame.',
+      klantgroepen:'MKB-directeuren (50-500 medewerkers) in de dienstverlenende sector.',
+      kostenstructuur:'Personeelskosten 70%, marketing 15%, technologie 10%, overig 5%.',
+      inkomstenstromen:'Adviestrajecten 60%, abonnementen 25%, trainingen 15%.'
+    },
+    week_plan:[
+      {week:'Wk 1-2',fase:1,titel:'Fundament: prioriteiten en quick wins',acties:'CRM selecteren, top-3 klanten bellen, LinkedIn-profiel optimaliseren',kpi:'CRM actief, 3 klantgesprekken'},
+      {week:'Wk 3-4',fase:1,titel:'Leadgeneratie activeren',acties:'Content kalender opstellen, 3 LinkedIn-posts, website conversie meten',kpi:'10 nieuwe connecties, 3 posts gepubliceerd'},
+      {week:'Wk 5-6',fase:2,titel:'Verkoopproces versnellen',acties:'Standaard offerte template, follow-up CRM, 5 prospects benaderen',kpi:'3 offertes verstuurd'},
+      {week:'Wk 7-9',fase:2,titel:'Retentie en upsell',acties:'NPS meten, upsell top-5 klanten, referentie-programma',kpi:'NPS ≥ 8, 2 upsell deals'},
+      {week:'Wk 10-11',fase:3,titel:'Procesoptimalisatie',acties:'AI-tools integreren, rapportage automatiseren, team trainen',kpi:'20% tijdbesparing'},
+      {week:'Wk 12-13',fase:3,titel:'Meten en bijsturen',acties:'Kwartaalresultaten analyseren, nieuwe prioriteiten, Q2-plan opstellen',kpi:'Alle KPIs behaald'}
+    ],
+    marketing:{
+      positionering:'Wij zijn de strategische partner voor ambitieuze MKB-directeuren die sneller willen groeien. Niet met vage adviezen, maar met concrete beslissingen.',
+      waardepropositie:'Binnen 30 minuten weet je wat je de komende 90 dagen moet doen om de meeste impact te maken.',
+      doelgroep:'Directeuren van dienstverlenende bedrijven met 15-100 medewerkers die strategische focus missen.',
+      linkedin_strategie:['3x per week posten rondom strategie, groei en beslissingen','Persoonlijke verhalen combineren met zakelijke inzichten','Actief reageren op posts van prospects in de doelgroep'],
+      content_themas:['Strategische beslissingen','Groei zonder chaos','Leiderschap in het MKB','AI voor ondernemers','Klantsucces-verhalen'],
+      seo_focuswoorden:['strategisch advies MKB','groeistrategie bedrijf','bedrijfsstrategie consultant','MKB strategie','strategische planning']
+    },
+    coach_opening:'Ik heb je scan gelezen. Eén ding valt me direct op: je hebt groeiambitie, maar je leadgeneratie is structureel kwetsbaar. Als je dit niet aanpakt, rem je jezelf af. Wat is de echte reden dat je dit nog niet hebt opgepakt?',
+    samenvatting:'Het bedrijf heeft een sterke positie bij bestaande klanten maar is kwetsbaar door beperkte instroom van nieuwe klanten. De grootste kansen liggen in systematische leadgeneratie en klantretentie.'
+  };
+}
+</script>
+</body>
+</html>
